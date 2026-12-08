@@ -180,7 +180,7 @@ Definition arm_caimm_cond_pp (checker : arm_caimm_cond) : string :=
   end%string.
 
 (* ARM does not yet impose any restrictions on memory address displacements. *)
-Definition arm_check_CAmem (checker : empty) (_ : word arm_reg_size) : bool :=
+Definition arm_check_CAmem (checker : empty) ws (_ : word ws) : bool :=
   match checker with end.
 
 Definition arm_camem_cond_pp (checker : empty) : string :=

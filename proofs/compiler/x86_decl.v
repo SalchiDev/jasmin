@@ -293,7 +293,7 @@ Definition x86_caimm_cond_pp (checker : empty) : string :=
   match checker with end.
 
 (* x86 does not yet impose any restrictions on memory address displacements. *)
-Definition x86_check_CAmem (checker : empty) (_ : word x86_reg_size) : bool :=
+Definition x86_check_CAmem (checker : empty) ws (_ : word ws) : bool :=
   match checker with end.
 
 Definition x86_camem_cond_pp (checker : empty) : string :=

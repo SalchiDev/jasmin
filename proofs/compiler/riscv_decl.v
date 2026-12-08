@@ -216,7 +216,7 @@ Variant riscv_camem_cond :=
 Instance eqTC_riscv_camem_cond : eqTypeC riscv_camem_cond :=
   { ceqP := riscv_camem_cond_eqb_OK }.
 
-Definition riscv_check_CAmem (checker : riscv_camem_cond) (w : word riscv_reg_size) : bool :=
+Definition riscv_check_CAmem (checker : riscv_camem_cond) ws (w : word ws) : bool :=
   match checker with
   | CAmemC_riscv_c_lw_sw =>
       let i := wunsigned w in

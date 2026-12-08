@@ -74,7 +74,7 @@ Class arch_decl (reg regx xreg rflag cond : Type) :=
   ; camem_cond : Type  (* architecture-specific address conditions *)
   ; camem_cond_eqC : eqTypeC camem_cond
   ; camem_cond_pp : camem_cond -> string  (* for error messages *)
-  ; check_CAmem : camem_cond -> word reg_size -> bool
+  ; check_CAmem : camem_cond -> forall ws, word ws -> bool
   }.
 
 #[global]
@@ -128,8 +128,8 @@ Record rv_arch_exts := {
 }.
 
 Variant arch_extensions :=
-| AE_NONE
-| AE_RISCV : rv_arch_exts -> arch_extensions.
+| AE_RISCV : rv_arch_exts -> arch_extensions
+| AE_NONE.
 
 (* -------------------------------------------------------------------- *)
 (* Addresses.

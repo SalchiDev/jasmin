@@ -49,40 +49,17 @@ Definition check_shift_amount e :=
   | _ => None 
   end.
 
-Variant c_imm_kind :=
-| CI_5b_u_n0
-| CI_6b_s
-| CI_6b_s_n0
-| CI_lui
-| CI_lw_sw.
-
-Definition check_C_imm (sz : wsize) (kind : c_imm_kind) (e : pexpr) : bool :=
+Definition check_C_imm (sz : wsize) (cond : riscv_caimm_cond) (e : pexpr) : bool :=
   match is_wconst sz e with
   | Some n =>
-      match kind with
-      | CI_5b_u_n0 =>
-          let i := wunsigned n in
-          (1 <=? i)%Z && (i <=? 31)%Z
-      | CI_6b_s =>
-          let i := wsigned n in
-          (-32 <=? i)%Z && (i <=? 31)%Z
-      | CI_6b_s_n0 =>
-          let i := wsigned n in
-          (-32 <=? i)%Z &&
-          (i <=? 31)%Z &&
-          negb (i =? 0)%Z
-      | CI_lui =>
-          let i := wunsigned n in
-          ((1 <=? i)%Z && 
-          (i <=? 31)%Z) ||
-          ((1048544 <=? i)%Z && 
-          (i <=? 1048575)%Z)
-      | CI_lw_sw =>
-          let i := wunsigned n in
-          (0 <=? i)%Z &&
-          (i <=? 124)%Z &&
-          ((i mod 4) =? 0)%Z
-      end
+      riscv_check_CAimm cond n
+  | None => false
+  end.
+
+Definition check_C_mem (sz : wsize) (cond : riscv_camem_cond) (e : pexpr) : bool :=
+  match is_wconst sz e with
+  | Some n =>
+      riscv_check_CAmem cond n
   | None => false
   end.
 
@@ -93,7 +70,7 @@ Definition check_C_lui_value (e : pexpr) : option pexpr :=
       if (i mod 4096)%Z == 0%Z then
         let upper := (i / 4096)%Z in
         let e' := Papp1 (Oword_of_int U32) (Pconst upper) in
-        if check_C_imm U32 CI_lui e' then Some e'
+        if check_C_imm U32 CAimmC_riscv_c_lui e' then Some e'
         else None
       else None
   | None => None
@@ -102,7 +79,7 @@ Definition check_C_lui_value (e : pexpr) : option pexpr :=
 Fixpoint check_C_lw_sw_addr (addr : pexpr) : bool :=
   match addr with
   | Pvar _ => true
-  | Papp2 _ _ offset => check_C_imm U32 CI_lw_sw offset
+  | Papp2 _ _ offset => check_C_mem U32 CAmemC_riscv_c_lw_sw offset
   | Pload _ U32 e => check_C_lw_sw_addr e
   | _ => false
   end.
@@ -118,7 +95,7 @@ Definition lower_Papp1 (ws : wsize) (op : sop1) (e : pexpr) : option(riscv_exten
     if is_const e is Some _ then
       let e32 := Papp1 (Oword_of_int U32) e in
       if use_C then
-        if check_C_imm U32 CI_6b_s e32 then
+        if check_C_imm U32 CAimmC_riscv_6bits_signed e32 then
           Some (BaseOp (None, C_LI), [:: e32])
         else
           match check_C_lui_value e32 with
@@ -253,7 +230,7 @@ Definition lower_Papp2
     if use_C && same_lval_as_pvar lv e0 then
       match is_wconst U32 e1 with
       | Some _ =>
-          if check_C_imm U32 CI_6b_s_n0 e1 then
+          if check_C_imm U32 CAimmC_riscv_6bits_signed_non0 e1 then
             Some (BaseOp(None, C_ADDI), [:: e0; e1])
           else default
       | None =>
@@ -272,7 +249,7 @@ Definition lower_Papp2
       match is_wconst U32 e1 with
       | Some _ =>
           let%opt e1:= insert_minus e1 in
-          if check_C_imm U32 CI_6b_s_n0 e1 then
+          if check_C_imm U32 CAimmC_riscv_6bits_signed_non0 e1 then
             Some (BaseOp(None, C_ADDI), [:: e0; e1])
           else default
       | None =>
@@ -290,7 +267,7 @@ Definition lower_Papp2
     if use_C && same_lval_as_pvar lv e0 then
       match is_wconst U32 e1 with
       | Some _ =>
-          if check_C_imm U32 CI_6b_s e1 then
+          if check_C_imm U32 CAimmC_riscv_6bits_signed e1 then
             Some (BaseOp(None, C_ANDI), [:: e0; e1])
           else default
       | None =>
@@ -340,7 +317,7 @@ Definition lower_Papp2
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
     if use_C && same_lval_as_pvar lv e0 then
-      if check_C_imm U8 CI_5b_u_n0 e1 then
+      if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SRLI), [:: e0; e1])
       else default
     else default
@@ -351,7 +328,7 @@ Definition lower_Papp2
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
     if use_C && same_lval_as_pvar lv e0 then
-      if check_C_imm U8 CI_5b_u_n0 e1 then
+      if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SLLI), [:: e0; e1])
       else default
     else default
@@ -362,7 +339,7 @@ Definition lower_Papp2
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
     if use_C && same_lval_as_pvar lv e0 then
-      if check_C_imm U8 CI_5b_u_n0 e1 then
+      if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SRAI), [:: e0; e1])
       else default
     else default
@@ -450,7 +427,7 @@ Definition lower_swap ty lvs es : option (seq copn_args) :=
 Definition lower_mulu (lvs : seq lval) (es : seq pexpr) : option (seq copn_args):=  
   match lvs, es with
   | [:: Lvar r1; Lvar r2 ], [:: Pvar x ; Pvar y ] =>
-    if (r1 == x.(gv):>var) || (r1 == y.(gv):>var) then (* MILANESA, Siempre falso ? *)
+    if (r1 == x.(gv):>var) || (r1 == y.(gv):>var) then
     None
     else
     (* Arbitrary choice : r1 computed before r2*)  
