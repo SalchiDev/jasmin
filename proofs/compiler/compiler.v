@@ -333,7 +333,6 @@ Definition compiler_first_part (to_keep: seq funname) (p: uprog) : cexec uprog :
       (fresh_var_ident cparams (Reg (Normal, Direct)) dummy_instr_info 0)
       pp
   in
-  Let _ := check_extensions aparams.(ap_evp) cparams.(arch_exts) p in
   let p := cparams.(print_uprog) LowerInstruction p in
 
   Let p := propagate_inline.pi_prog p in
@@ -490,8 +489,10 @@ Definition compiler_back_end entries (pd: sprog) :=
 
 Definition compiler_back_end_to_asm (entries: seq funname) (p: sprog) :=
   Let lp := compiler_back_end entries p in
-  assemble_prog agparams lp.
-
+  Let asm := assemble_prog agparams lp in
+  Let _ := check_extensions aparams.(ap_evp) cparams.(arch_exts) asm in
+  ok asm.
+    
 Definition compile_prog_to_asm entries (p: uprog): cexec asm_prog :=
   compiler_front_end entries p >>= compiler_back_end_to_asm entries.
 

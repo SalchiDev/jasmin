@@ -2,6 +2,7 @@
 Require Import
   extension_validation
   compiler_util
+  arch_params
   riscv_decl
   riscv_instr_decl
   riscv_extra
@@ -91,5 +92,11 @@ Definition check_riscv_extension (ii : instr_info) (op : asm_op_t) : cexec unit 
 
   | _ => ok tt
   end.
+
+Definition riscv_extension_validation_params : extension_validation_params :=
+  {| evp_check_extension :=
+       fun exts ii op =>
+         check_riscv_extension ii op
+  |}.
 
 End RISCV_EXTENSION_VALIDATION.
