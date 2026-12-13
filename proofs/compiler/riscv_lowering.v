@@ -213,12 +213,6 @@ Definition lower_shadd (e0 e1 : pexpr) : option (riscv_extended_op * pexprs) :=
   | _, _ => None
   end.
 
-Definition same_lval_as_pvar (lv : lval) (e : pexpr) : bool :=
-  match lv, e with
-  | Lvar (VarI r_var _), Pvar v =>
-    (Ident.id_name (vname r_var) == Ident.id_name (vname (v.(gv):>var)))
-  | _, _ => false
-  end.
 
 Definition lower_Papp2
   (lv : lval) (ws : wsize) (op : sop2) (e0 e1 : pexpr) :
@@ -227,7 +221,7 @@ Definition lower_Papp2
   match op with
   | Oadd (Op_w _) =>
     let default := decide_op_reg_imm U32 e0 e1 (BaseOp(None, ADD)) (BaseOp(None, ADDI)) in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       match is_wconst U32 e1 with
       | Some _ =>
           if check_C_imm U32 CAimmC_riscv_6bits_signed_non0 e1 then
@@ -245,7 +239,7 @@ Definition lower_Papp2
   | Omul (Op_w _) => Some (BaseOp (None, MUL), [:: e0; e1])
   | Osub (Op_w _) => 
     let default := decide_op_reg_imm_neg U32 e0 e1 (BaseOp(None, SUB)) (BaseOp(None, ADDI)) in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       match is_wconst U32 e1 with
       | Some _ =>
           let%opt e1:= insert_minus e1 in
@@ -264,7 +258,7 @@ Definition lower_Papp2
     Some (BaseOp (None, o), [:: e0; e1])
   | Oland _ =>
     let default := decide_op_reg_imm U32 e0 e1 (BaseOp(None, AND)) (BaseOp(None, ANDI)) in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       match is_wconst U32 e1 with
       | Some _ =>
           if check_C_imm U32 CAimmC_riscv_6bits_signed e1 then
@@ -284,7 +278,7 @@ Definition lower_Papp2
     else default
   | Olor _ =>
     let default := decide_op_reg_imm U32 e0 e1 (BaseOp(None, OR)) (BaseOp(None, ORI)) in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       match is_wconst U32 e1 with
       | Some _ => 
           default
@@ -302,7 +296,7 @@ Definition lower_Papp2
     else default
   | Olxor _ => 
     let default := decide_op_reg_imm U32 e0 e1 (BaseOp(None, XOR)) (BaseOp(None, XORI)) in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       match is_wconst U32 e1 with
       | Some _ => 
           default
@@ -316,7 +310,7 @@ Definition lower_Papp2
         let op := if is_wconst U8 e1 then SRLI else SRL in
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SRLI), [:: e0; e1])
       else default
@@ -327,7 +321,7 @@ Definition lower_Papp2
         let op := if is_wconst U8 e1 then SLLI else SLL in
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SLLI), [:: e0; e1])
       else default
@@ -338,7 +332,7 @@ Definition lower_Papp2
         let op := if is_wconst U8 e1 then SRAI else SRA in
         Some (BaseOp (None, op), [:: e0; e1])
       else None in
-    if use_C && same_lval_as_pvar lv e0 then
+    if use_C then
       if check_C_imm U8 CAimmC_riscv_5bits_unsigned_non0 e1 then
         Some (BaseOp (None, C_SRAI), [:: e0; e1])
       else default

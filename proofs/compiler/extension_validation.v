@@ -17,6 +17,8 @@ Definition extension_validation_error (ii : instr_info) (msg : string) :=
   |}.
   
 Section EXTENSION_VALIDATION.
+Context `{asm_e : asm_extra}.
+Context `{asmop : asmOp extended_op}.
 
 Definition check_extensions_instruction (evp : extension_validation_params) (arch_exts : arch_extensions) (i : asm_i) : cexec unit :=
   let 'MkAI ii ir := i in
