@@ -5,6 +5,7 @@ fn c_mv(reg u32 arg0) -> reg u32 {
     // Registers.
     x = #C_MV(arg0);
     [x] = x;
+    x = arg0;
 
     reg u32 res;
     res = x;

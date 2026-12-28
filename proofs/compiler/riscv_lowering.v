@@ -376,7 +376,7 @@ Definition lower_Pvar (ws : wsize) (v : gvar) : option(riscv_extended_op * pexpr
     if ws != U32 
         then None 
     else
-        let op := if is_var_in_memory (gv v) then select_load Signed U32 (Pvar v) else (if use_C then C_MV else MV) in
+        let op := if is_var_in_memory (gv v) then LOAD Signed U32 else (if use_C then C_MV else MV) in
         Some (BaseOp (None, op), [:: Pvar v ]).
 
 (* Convert an assignment into an architecture-specific operation. *)

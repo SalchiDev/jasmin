@@ -315,6 +315,7 @@ Definition check_oreg or ai :=
       if addr.(ad_base) is Some r then
         r \notin (s : seq ceqT_eqType)
       else false
+  | ACR_addr_subset _, Addr (Arip addr) => true 
   | ACR_addr_subset _, _ => false
   | ACR_any, _           => true
   end.
