@@ -1,0 +1,12 @@
+export
+fn c_andi(reg u32 arg0, reg u32 arg1) -> reg u32 {
+    reg u32 x;
+
+    // out of range immediate [-32, 31]
+    x = #C_ANDI(arg0, 32);
+    [x] = x;
+
+    reg u32 res;
+    res = x;
+    return res;
+}

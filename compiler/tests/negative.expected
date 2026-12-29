@@ -744,6 +744,24 @@ internal compilation error in function main:
   dead code: loop iterator too small
 Please report at https://github.com/jasmin-lang/jasmin/issues
 
+fail/extension_validation/risc-v/b_extension.jazz:
+
+"fail/extension_validation/risc-v/b_extension.jazz", line 5 (4-26):
+compilation error:
+extension_validation: RISC-V instruction 'andn' requires extension B
+
+fail/extension_validation/risc-v/c_extension.jazz:
+
+"fail/extension_validation/risc-v/c_extension.jazz", line 5 (4-27):
+compilation error:
+extension_validation: RISC-V instruction 'c.add' requires extension C
+
+fail/extension_validation/risc-v/m_extension.jazz:
+
+"fail/extension_validation/risc-v/m_extension.jazz", line 5 (4-25):
+compilation error:
+extension_validation: RISC-V instruction 'mul' requires extension M
+
 fail/namespaces/common/duplicate.jazz:
 
 "fail/namespaces/common/duplicate.jazz", line 2 (13-23): The function A::f is already declared at "fail/namespaces/common/duplicate.jazz", line 1 (13-23)
@@ -1040,6 +1058,66 @@ linearization: The following assignment remains:
 x11 = x10
 Is there an instruction in the target architecture that can implement it?
 More information may be found online: https://jasmin-lang.readthedocs.io/en/stable/misc/faq.html#linearization
+
+fail/risc-v/c_extension/5bits_unsigned_non0_imm.jazz:
+
+"fail/risc-v/c_extension/5bits_unsigned_non0_imm.jazz", line 6 (4-25):
+compilation error in function c_srli:
+asmgen: instruction C_SRLI is given at least one argument that does not satisfy its constraints.
+Allowed args compatible with the input (except on immediate and memory constraints) are:
+  [[reg]; [imm 32 [1, 31]]]
+All allowed args (regardless of the input) are:
+  [[reg]; [imm 32 [1, 31]]]
+
+fail/risc-v/c_extension/6bits_signed_imm.jazz:
+
+"fail/risc-v/c_extension/6bits_signed_imm.jazz", line 6 (4-26):
+compilation error in function c_andi:
+asmgen: instruction C_ANDI is given at least one argument that does not satisfy its constraints.
+Allowed args compatible with the input (except on immediate and memory constraints) are:
+  [[reg]; [imm 32 [-32, 31]]]
+All allowed args (regardless of the input) are:
+  [[reg]; [imm 32 [-32, 31]]]
+
+fail/risc-v/c_extension/6bits_signed_non0_imm.jazz:
+
+"fail/risc-v/c_extension/6bits_signed_non0_imm.jazz", line 6 (4-25):
+compilation error in function c_addi:
+asmgen: instruction C_ADDI is given at least one argument that does not satisfy its constraints.
+Allowed args compatible with the input (except on immediate and memory constraints) are:
+  [[reg]; [imm 32 [-32, 31], nonzero]]
+All allowed args (regardless of the input) are:
+  [[reg]; [imm 32 [-32, 31], nonzero]]
+
+fail/risc-v/c_extension/c_lui_imm.jazz:
+
+"fail/risc-v/c_extension/c_lui_imm.jazz", line 6 (4-19):
+compilation error in function c_lui:
+asmgen: instruction C_LUI is given at least one argument that does not satisfy its constraints.
+Allowed args compatible with the input (except on immediate and memory constraints) are:
+  [[reg]; [imm 32 [0xfffe0, 0xfffff] or [1, 31]]]
+All allowed args (regardless of the input) are:
+  [[reg]; [imm 32 [0xfffe0, 0xfffff] or [1, 31]]]
+
+fail/risc-v/c_extension/c_lw_sw_imm.jazz:
+
+"fail/risc-v/c_extension/c_lw_sw_imm.jazz", line 6 (4-32):
+compilation error in function c_lw:
+asmgen: instruction C_LW is given at least one argument that does not satisfy its constraints.
+Allowed args compatible with the input (except on immediate and memory constraints) are:
+  [[reg]; [mem (glob allowed) [0, 124], multiple of 4]]
+All allowed args (regardless of the input) are:
+  [[reg]; [mem (glob allowed) [0, 124], multiple of 4]]
+
+fail/risc-v/c_extension/conflicting_variable_alloc.jazz:
+
+"fail/risc-v/c_extension/conflicting_variable_alloc.jazz", line 6 (4-23):
+compilation error:
+register allocation: conflicting variables “arg1” and “arg0” must be merged due to:
+  at "fail/risc-v/c_extension/conflicting_variable_alloc.jazz", line 6 (4-23):
+    arg0 = #C_ADD(arg1, arg2);
+  at "fail/risc-v/c_extension/conflicting_variable_alloc.jazz", line 7 (4-17):
+    arg0 = #C_ADD(arg0, arg1);
 
 fail/slh/x86-64/assign_kills_msf.jazz:
 
@@ -1765,4 +1843,4 @@ Statistics:
 	Pretyping:  52
 	Parsing:     4
 	Typing:      5
-	Compile:   218
+	Compile:   227

@@ -108,10 +108,36 @@ let check_file_on_arch path errors arch =
     eprintf "%s did not fail as expected@." path;
     errors + 1
 
+
+let extension_test_dirs = [
+  ("fail/extension_validation/risc-v", "test");
+  ("fail/risc-v/c_extension", "c");
+]
+
 let check_file archs path errors =
   config path;
-  List.fold_left (check_file_on_arch path) errors archs
-
+  let extension_for_path =
+    List.find_opt
+      (fun (prefix, _) ->
+        let prefix = prefix ^ "/" in
+        String.length path >= String.length prefix &&
+        String.sub path 0 (String.length prefix) = prefix)
+      extension_test_dirs
+  in
+  List.fold_left
+    (fun errors arch ->
+      let old_extensions = !Glob_options.arch_extensions in
+      let old_target_arch = !Glob_options.target_arch in
+      Glob_options.target_arch := arch;
+      (match extension_for_path with
+      | Some (_, extensions) ->
+          Glob_options.set_arch_extensions extensions
+      | None -> ());
+      let errors = check_file_on_arch path errors arch in
+      Glob_options.arch_extensions := old_extensions;
+      Glob_options.target_arch := old_target_arch;
+      errors) errors archs
+      
 let () =
   let result = check_dir check_file [] "fail" 0 in
   printf

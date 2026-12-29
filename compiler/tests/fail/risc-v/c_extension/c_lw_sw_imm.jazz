@@ -1,0 +1,11 @@
+export
+fn c_lw(reg u32 arg) -> reg u32 {
+    reg u32 x;
+
+    // out of range immediate [0, 124], multiple of 4
+    x = #C_LW([:u32 arg + 123]);
+
+    reg u32 res;
+    res = x;
+    return res;
+}

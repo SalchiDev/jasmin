@@ -1,0 +1,11 @@
+export
+fn c_add(reg u32 arg0, reg u32 arg1) -> reg u32 {
+    reg u32 x;
+
+    x = #C_ADD(arg0, arg1);
+    [x] = x;
+
+    reg u32 res;
+    res = x;
+    return res;
+}

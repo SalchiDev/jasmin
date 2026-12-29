@@ -184,7 +184,6 @@ module RiscVTarget (Config : sig val use_c : bool end) : AsmTarget
           match if Config.use_c then pp_compressed_branch ct else None with
           | Some (iname, reg) ->
               [ Instr (iname, [ reg; target ]) ]
-
           | None ->
               let iname = pp_condition_kind ct.cond_kind in
               let cond_fst = pp_cond_arg ct.cond_fst in

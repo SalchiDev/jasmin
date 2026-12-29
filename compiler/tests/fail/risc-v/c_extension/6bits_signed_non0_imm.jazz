@@ -1,0 +1,12 @@
+export
+fn c_addi(reg u32 arg0, reg u32 arg1) -> reg u32 {
+    reg u32 x;
+
+    // out of range immediate [-32, 31], nonzero
+    x = #C_ADDI(arg0, 0);
+    [x] = x;
+
+    reg u32 res;
+    res = x;
+    return res;
+}
